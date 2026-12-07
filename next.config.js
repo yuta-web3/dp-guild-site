@@ -33,6 +33,12 @@ const nextConfig = {
         destination: '/blog/monozukuri01',
         permanent: true,
       },
+      // 2026-12-07 石井さんの了承: 東近江市ならではの中身が無く甲賀市の記事と重なる higashiomiweb01 → 滋賀のホームページ制作の記事
+      {
+        source: '/blog/higashiomiweb01',
+        destination: '/blog/shigawebseisaku01',
+        permanent: true,
+      },
       // 2026-11-05 石井さんの了承: 主題が同じ hpsmartphone01 → hpmobile01
       {
         source: '/blog/hpsmartphone01',
