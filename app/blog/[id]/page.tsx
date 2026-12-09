@@ -8,6 +8,7 @@ import IsoGrid from '@/components/IsoGrid';
 import ReadProgress from '@/components/blog/ReadProgress';
 import '../../lp-base.css';
 import '../blog.css';
+import { getService } from '@/lib/services';
 
 // 開かれるたびにその場で作る（今の本番と同じ動き。ブログ一覧と同じ理由）
 export const dynamic = 'force-dynamic';
@@ -107,6 +108,31 @@ function withToc(html: string) {
   return { html: out, toc };
 }
 
+// 表の各セルに、その列の見出しを data-label で付ける。スマホでは表を1行ずつのカードにして、見出しと中身を縦に並べる
+// （2026-12-09 4列の表をスマホの幅に押し込み、1列が2〜3文字で折り返して読めなかった）
+function withTableLabels(html: string) {
+  return html.replace(/<table([^>]*)>([\s\S]*?)<\/table>/g, (whole, attrs: string, inner: string) => {
+    const rows = inner.match(/<tr[\s\S]*?<\/tr>/g) || [];
+    const head = rows.find((r) => /<th[\s>]/.test(r) && !/<td[\s>]/.test(r));
+    if (!head) return whole;
+    const labels = (head.match(/<th[^>]*>[\s\S]*?<\/th>/g) || []).map((c) =>
+      c.replace(/<[^>]+>/g, '').trim().replace(/"/g, '&quot;'),
+    );
+    if (labels.length < 2) return whole;
+    const body = inner.replace(/<tr([^>]*)>([\s\S]*?)<\/tr>/g, (row, ra: string, cells: string) => {
+      if (row === head) return `<tr${ra} class="hd">${cells}</tr>`;
+      let i = 0;
+      const out = cells.replace(/<(td|th)([^>]*)>/g, (_c, tag: string, ca: string) => {
+        const label = labels[i] ?? '';
+        i += 1;
+        return label && !/data-label=/.test(ca) ? `<${tag}${ca} data-label="${label}">` : `<${tag}${ca}>`;
+      });
+      return `<tr${ra}>${out}</tr>`;
+    });
+    return `<table${attrs} class="stk">${body}</table>`;
+  });
+}
+
 // 同じカテゴリの新しい記事3つ。足りなければ新しい記事で埋める
 async function related(id: string, categoryId?: string): Promise<BlogSummary[]> {
   try {
@@ -132,8 +158,17 @@ export default async function BlogDetailPage({ params }: Props) {
     notFound();
   }
 
-  const { html, toc } = withToc(blog.content);
+  const { html, toc } = withToc(withTableLabels(blog.content));
   const more = await related(id, blog.category?.id);
+  // 記事に合う資料：本文の「/services/○○#dl」のリンクから決める（2026-12-07 文字のリンクだけでは気づかれないため、カードで出す）
+  const docSlug = blog.content.match(/\/services\/([a-z-]+)#dl/)?.[1];
+  const doc = docSlug ? getService(docSlug) : undefined;
+  // 本文を3つ目の大見出しの前で分け、記事の途中に資料のカードを置く（大見出しが4つ未満なら途中には置かない）
+  const h2At = [...html.matchAll(/<h2[\s>]/g)].map((m) => m.index ?? 0);
+  const cut = doc && h2At.length >= 4 ? h2At[2] : -1;
+  const htmlA = cut > 0 ? html.slice(0, cut) : html;
+  const htmlB = cut > 0 ? html.slice(cut) : '';
+  const docHref = docSlug ? `/services/${docSlug}#dl` : '/contact';
 
   const date = (d: string) =>
     new Date(d).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '.');
@@ -207,13 +242,15 @@ export default async function BlogDetailPage({ params }: Props) {
             </div>
           )}
 
-          {/* 中盤CTA - シンプルバナー */}
+          {/* 中盤CTA - シンプルバナー（資料が決まらない記事だけ） */}
+          {!doc && (
           <div className="bx-midcta">
             <p>SNS・Web・DXのお困りごと、まずは相談してみませんか？</p>
             <a href="https://timerex.net/s/info_f990_429a/709e9191" target="_blank" rel="noopener noreferrer">
               無料相談はこちら<span aria-hidden="true">→</span>
             </a>
           </div>
+          )}
 
           {/* 目次（大見出しが3つ以上の記事だけ） */}
           {toc.length >= 3 && (
@@ -230,7 +267,23 @@ export default async function BlogDetailPage({ params }: Props) {
           )}
 
           {/* Content - ガイドライン準拠のスタイリング */}
-          <div className="article-content" dangerouslySetInnerHTML={{ __html: html }} />
+          <div className="article-content" dangerouslySetInnerHTML={{ __html: htmlA }} />
+          {doc && htmlB && (
+            <aside className="bx-doc" id="doc-mid" aria-label="無料の資料">
+              <p className="k">無料の資料｜{doc.label}</p>
+              <p className="t">{doc.docPitch.title}</p>
+              <ul>
+                {doc.docPitch.items.slice(0, 3).map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+              <a className="go" href={docHref}>
+                資料を受け取る（無料）<span aria-hidden="true">→</span>
+              </a>
+              <p className="n">会社名・お名前・メールアドレスを入れると、メールでお送りします。</p>
+            </aside>
+          )}
+          {htmlB && <div className="article-content" dangerouslySetInnerHTML={{ __html: htmlB }} />}
 
           {/* FAQ - ガイドライン準拠（本文の後、CTA前） */}
           {blog.faq && blog.faq.length > 0 && (
@@ -253,7 +306,33 @@ export default async function BlogDetailPage({ params }: Props) {
             </section>
           )}
 
-          {/* CTA - 強化版 */}
+          {/* 最後の誘い：記事に合う資料を一番に出す。資料が決まらない記事は前の形 */}
+          {doc ? (
+            <div className="bx-endcta bx-enddoc" id="doc-end">
+              <p className="k">無料の資料｜{doc.label}</p>
+              <h2>{doc.docPitch.title}</h2>
+              <ul className="it">
+                {doc.docPitch.items.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+              <div className="bt">
+                <a className="pri" href={docHref}>
+                  資料を受け取る（無料）
+                </a>
+                <a className="sec2" href="/contact">
+                  文章で相談する（無料）
+                </a>
+              </div>
+              <p className="z">
+                話して相談したい方は、
+                <a href="https://timerex.net/s/info_f990_429a/709e9191" target="_blank" rel="noopener noreferrer">
+                  Zoomの予約
+                </a>
+                からどうぞ。
+              </p>
+            </div>
+          ) : (
           <div className="bx-endcta">
             <h2>お困りごとはありませんか？</h2>
             <p>
@@ -270,6 +349,7 @@ export default async function BlogDetailPage({ params }: Props) {
               </a>
             </div>
           </div>
+          )}
 
           {more.length > 0 && (
             <section className="bx-rel">

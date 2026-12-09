@@ -283,3 +283,38 @@
 .lp .bx-relcard:hover::after{transform:scaleX(1)}
 .lp .bx-relcard .bx-title{-webkit-line-clamp:3}
 .lp .bx-relcard:hover .bx-more i{width:30px}
+
+/* 記事に合う資料のカード（2026-12-07）：途中に1枚、最後の帯は資料を一番に出す */
+.lp .bx-doc{margin:40px 0;padding:22px 24px;border:1px solid var(--rule);border-left:4px solid var(--bl);background:var(--ground)}
+.lp .bx-doc .k{font-size:12.5px;font-weight:700;color:var(--bl);letter-spacing:.04em}
+.lp .bx-doc .t{margin-top:6px;font-family:var(--disp);font-weight:900;font-size:19px;line-height:1.5;color:var(--ink)}
+.lp .bx-doc ul{margin:12px 0 0;padding-left:20px;font-size:14.5px;line-height:1.8;color:#2B3243}
+.lp .bx-doc .go{display:inline-flex;align-items:center;gap:10px;margin-top:16px;background:var(--ink);color:#fff;font-weight:900;
+  font-size:15px;padding:13px 22px;transition:background .2s}
+.lp .bx-doc .go:hover{background:var(--bl)}
+.lp .bx-doc .n{margin-top:10px;font-size:12.5px;color:var(--mut)}
+.lp .bx-enddoc .k{font-size:13px;font-weight:700;opacity:.9;letter-spacing:.04em}
+.lp .bx-enddoc h2{margin-top:6px}
+.lp .bx-enddoc .it{display:inline-block;text-align:left;margin:16px auto 0;padding-left:20px;font-size:14.5px;line-height:1.85}
+.lp .bx-enddoc .z{margin-top:16px;font-size:13px}
+.lp .bx-enddoc .z a{color:#fff;text-decoration:underline}
+/* 長い資料の題・中身がスマホで右にはみ出さないよう、折り返しを許す */
+.lp .bx-doc,.lp .bx-enddoc{min-width:0;max-width:100%}
+.lp .bx-doc p,.lp .bx-doc li,.lp .bx-enddoc p,.lp .bx-enddoc h2,.lp .bx-enddoc li{white-space:normal;overflow-wrap:anywhere}
+/* 最後の帯の「Zoomの予約」は文字のリンク。ボタン用の余白を付けない */
+.lp .bx-enddoc .z a{display:inline;padding:0;font-size:inherit;font-weight:700}
+.lp .bx-enddoc .z a:hover{transform:none}
+@media(max-width:620px){.lp .bx-doc{padding:18px}.lp .bx-doc .go{display:flex;justify-content:center}}
+
+/* スマホ：表を1行ずつのカードにする（列の見出しを各項目の上に出す）。2026-12-09 */
+@media(max-width:620px){
+  .lp .bx-article .article-content table.stk{display:block;overflow:visible;border:0}
+  .lp .bx-article .article-content table.stk thead,.lp .bx-article .article-content table.stk tbody{display:block}
+  .lp .bx-article .article-content table.stk tr.hd{display:none}
+  .lp .bx-article .article-content table.stk tr{display:block;margin:0 0 14px;border:1px solid var(--rule);background:#fff}
+  .lp .bx-article .article-content table.stk td,.lp .bx-article .article-content table.stk th{display:block;width:auto;border:0;
+    border-top:1px solid var(--rule2);padding:10px 14px;text-align:left;white-space:normal}
+  .lp .bx-article .article-content table.stk tr>:first-child{border-top:0;background:var(--ground);font-weight:700}
+  .lp .bx-article .article-content table.stk td[data-label]::before,.lp .bx-article .article-content table.stk th[data-label]::before{
+    content:attr(data-label);display:block;font-size:12px;font-weight:700;color:var(--bl);margin-bottom:2px}
+}
