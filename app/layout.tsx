@@ -129,7 +129,7 @@ export const metadata: Metadata = {
 
 // ヘッダー・フッターのサービス案内。lib/services の並び順と label から自動で作る（手で並べない）。
 // 名前とURLだけをブラウザへ渡す（サービスの文言そのものは送らない）
-const serviceNav = serviceSlugs.map((slug) => ({
+const serviceNav = serviceSlugs.filter((slug) => services[slug].inNav !== false).map((slug) => ({
   href: `/services/${slug}`,
   label: services[slug].label,
 }));

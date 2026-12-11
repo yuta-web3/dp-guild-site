@@ -41,6 +41,8 @@ export type ServiceVoice = { who: string; quote: string; meta: string };
 
 export type Service = {
   slug: string;
+  /** false ならヘッダー・フッターのサービスの一覧に出さない（地域の入口のページなど）。省略は出す */
+  inNav?: boolean;
   /** ヘッダー・料金欄に出す短い名前 */
   label: string;
   /** このページが答える主の検索語（1ページ＝1つの検索） */

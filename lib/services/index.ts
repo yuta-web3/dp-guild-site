@@ -9,6 +9,7 @@ import { service as landingPage } from './landing-page';
 import { service as onlineStore } from './online-store';
 import { service as mobileApp } from './mobile-app';
 import { service as businessSystem } from './business-system';
+import { service as websiteKyoto } from './website-kyoto';
 
 export type * from './types';
 
@@ -21,6 +22,7 @@ const list: Service[] = [
   onlineStore,
   mobileApp,
   businessSystem,
+  websiteKyoto, // 京都の入口（メニューには出さない）
 ];
 
 // 文字数の上限（開発中だけ確かめる。超えると低い画面で送信ボタンが下に押し出される・FVの行が増える）
