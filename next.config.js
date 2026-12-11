@@ -9,6 +9,12 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // 2026-12-12 石井さんの了承: 中身がホームページ制作のページとほぼ同じ京都の入口 → ホームページ制作のページ
+      {
+        source: '/services/website-kyoto',
+        destination: '/services/website',
+        permanent: true,
+      },
       // カニバリ対策: snsunyouhiyou01 → snsoutsourcecost01
       {
         source: '/blog/snsunyouhiyou01',
