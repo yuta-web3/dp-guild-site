@@ -51,8 +51,21 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       '@type': 'Organization',
       name: '株式会社DP-GUILD',
       url: 'https://dp-guild.com',
+      address: {
+        '@type': 'PostalAddress',
+        postalCode: '520-3333',
+        addressRegion: '滋賀県',
+        addressLocality: '甲賀市',
+        streetAddress: '甲南町希望ケ丘3丁目12-9',
+        addressCountry: 'JP',
+      },
     },
-    areaServed: 'JP',
+    // 滋賀の会社として、滋賀県・京都府と日本全国を対応地域に出す（2026-12-11 「ホームページ制作 滋賀」で出すため）
+    areaServed: [
+      { '@type': 'AdministrativeArea', name: '滋賀県' },
+      { '@type': 'AdministrativeArea', name: '京都府' },
+      { '@type': 'Country', name: '日本' },
+    ],
     // 金額を出すページだけ価格を載せる。見積りのページは載せない
     ...(service.price.kind === 'fixed'
       ? {
