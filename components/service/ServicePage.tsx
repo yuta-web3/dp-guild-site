@@ -859,6 +859,20 @@ export default function ServicePage({ service }: { service: Service }) {
             </section>
           )}
 
+          {service.local && service.local.items.length > 0 && (
+            <section className="sec" id="local">
+              {sechead(service.local.title)}
+              <div className="deliv">
+                {service.local.items.map((d, i) => (
+                  <div key={i} className="row rv up" data-d={String(i)}>
+                    <div className="t">{d.t}</div>
+                    <div className="d">{d.d}</div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* 斜めに切った帯：進め方。プランで違うときは切り替える */}
           <div className="stepband">
             <section className="sec">

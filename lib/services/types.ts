@@ -76,6 +76,8 @@ export type Service = {
   excludes: string[];
   /** 06 進め方。プランで違うときは複数。label は null 可 */
   steps: { label: string | null; items: TD[] }[];
+  /** 地域で頼む方への案内（任意。会社の場所・相談の方法・伺う条件など）。無ければ省略 */
+  local?: { title: string; items: TD[] } | null;
   /** 07 料金 */
   price: ServicePrice;
   /** 03 実績（実績マスターの文言どおり。帰属を明示）。表示は「何が変わるか」の直後。
